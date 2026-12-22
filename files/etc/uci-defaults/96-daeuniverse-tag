@@ -1,0 +1,8 @@
+#!/bin/sh
+# Ensure built-in daeuniverse packages track the official @daeuniverse apk feed
+if [ -f /etc/apk/world ]; then
+	for pkg in dae luci-app-dae luci-lib-daeuniverse luci-i18n-daeuniverse-zh-cn; do
+		sed -i "s/^${pkg}$/${pkg}@daeuniverse/" /etc/apk/world
+	done
+fi
+exit 0

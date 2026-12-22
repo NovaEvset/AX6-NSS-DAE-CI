@@ -53,6 +53,7 @@ if [ -d "$GITHUB_WORKSPACE/files/etc" ]; then
 	cp -a "$GITHUB_WORKSPACE/files/etc" "$WRT_ROOT/files/"
 	[ -f "$WRT_ROOT/files/etc/init.d/bpffs" ] && chmod +x "$WRT_ROOT/files/etc/init.d/bpffs"
 	[ -f "$WRT_ROOT/files/etc/hotplug.d/iface/99-dae-wan" ] && chmod +x "$WRT_ROOT/files/etc/hotplug.d/iface/99-dae-wan"
+	[ -f "$WRT_ROOT/files/etc/uci-defaults/96-daeuniverse-tag" ] && chmod +x "$WRT_ROOT/files/etc/uci-defaults/96-daeuniverse-tag"
 
 	mkdir -p "$WRT_ROOT/files/etc/rc.d"
 	if [ -f "$WRT_ROOT/files/etc/init.d/bpffs" ]; then

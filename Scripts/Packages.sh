@@ -14,10 +14,38 @@ git clone --depth=1 --single-branch --branch openwrt-25.12 https://github.com/sb
 
 # 3. 克隆官方 daeuniverse/openwrt-packages，提取 dae / luci-app-dae / luci-lib-daeuniverse / vmlinux-btf-builtin
 echo ">>> Cloning official daeuniverse/openwrt-packages..."
-git clone --depth=1 --single-branch --branch main https://github.com/daeuniverse/openwrt-packages.git /tmp/daeuniverse-openwrt-packages
+git clone --single-branch --branch main https://github.com/daeuniverse/openwrt-packages.git /tmp/daeuniverse-openwrt-packages
+
+calc_luci_ver() {
+	local repo="$1" pkg="$2" sub="$3" ts hash yday secs
+	if [ "$sub" = "po" ]; then
+		read -r ts hash <<EOF
+$(git -C "$repo/$pkg" log -1 --format='%ct %h' --abbrev=7 -- po 2>/dev/null || true)
+EOF
+	else
+		read -r ts hash <<EOF
+$(git -C "$repo/$pkg" log -1 --format='%ct %h' --abbrev=7 -- . ':(exclude)po' 2>/dev/null || true)
+EOF
+	fi
+	if [ -n "$ts" ] && [ -n "$hash" ]; then
+		yday="$(date -u -d "@$ts" "+%y.%j")"
+		secs="$((ts % 86400))"
+		printf '%s.%05d~%s' "$yday" "$secs" "$hash"
+	fi
+}
+
 for pkg in dae luci-app-dae luci-lib-daeuniverse vmlinux-btf-builtin; do
 	rm -rf "./$pkg"
 	cp -a "/tmp/daeuniverse-openwrt-packages/$pkg" "./$pkg"
+	if [ "$pkg" = "luci-app-dae" ] || [ "$pkg" = "luci-lib-daeuniverse" ]; then
+		SRC_VER="$(calc_luci_ver /tmp/daeuniverse-openwrt-packages "$pkg" src)"
+		PO_VER="$(calc_luci_ver /tmp/daeuniverse-openwrt-packages "$pkg" po)"
+		[ -z "$PO_VER" ] && PO_VER="$SRC_VER"
+		if [ -n "$SRC_VER" ]; then
+			sed -i '/feeds\/luci\/luci\.mk/i PKG_SRC_VERSION:='"${SRC_VER}"'\nPKG_PO_VERSION:='"${PO_VER}" "./$pkg/Makefile"
+			echo "  pinned $pkg -> SRC=${SRC_VER}, PO=${PO_VER}"
+		fi
+	fi
 done
 rm -rf /tmp/daeuniverse-openwrt-packages
 
