@@ -172,7 +172,7 @@ jobs:
           "$GITHUB_WORKSPACE/Scripts/Settings.sh"
           make defconfig -j"$(nproc)"
           echo "=== Key resolved .config items ==="
-          grep -E '^CONFIG_PACKAGE_(dae|luci-app-dae|luci-lib-daeuniverse|vmlinux-btf-builtin|v2ray-geo|kmod-qca-nss|kmod-nft-fullcone|kmod-nft-offload|kmod-nf-flow|kmod-usb|kmod-ath11k|wpad|dnsmasq|luci-theme-argon)' .config || true
+          grep -E '^CONFIG_PACKAGE_(dae|luci-app-dae|luci-lib-daeuniverse|vmlinux-btf-builtin|v2ray-geo|kmod-qca-nss|kmod-nft-fullcone|kmod-nft-offload|kmod-nft-tproxy|kmod-nft-socket|kmod-nf-tproxy|kmod-dummy|kmod-inet-diag|kmod-tun|kmod-nf-flow|kmod-usb|kmod-ath11k|wpad|dnsmasq|luci-theme-argon)' .config || true
 
       - name: Download Packages
         if: env.WRT_TEST != 'true'

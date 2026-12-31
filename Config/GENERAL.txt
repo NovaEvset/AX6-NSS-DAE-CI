@@ -39,11 +39,14 @@ CONFIG_PACKAGE_kmod-nft-fullcone=n
 CONFIG_PACKAGE_luci-app-fullconenat-sonic=n
 CONFIG_PACKAGE_fullconenat-sonic=n
 
-# ---------- 透明代理 / eBPF / 未来 honk 兼容内核模块 ----------
+# ---------- 透明代理 / eBPF / nikki + mihomo 内核模块 ----------
 CONFIG_PACKAGE_kmod-tun=y
 CONFIG_PACKAGE_kmod-veth=y
 CONFIG_PACKAGE_kmod-inet-diag=y
 CONFIG_PACKAGE_kmod-netlink-diag=y
+CONFIG_PACKAGE_kmod-nft-tproxy=y
+CONFIG_PACKAGE_kmod-nft-socket=y
+CONFIG_PACKAGE_kmod-dummy=y
 CONFIG_PACKAGE_kmod-sched-core=y
 CONFIG_PACKAGE_kmod-sched-bpf=y
 CONFIG_PACKAGE_kmod-xdp-sockets-diag=y
@@ -54,8 +57,6 @@ CONFIG_PACKAGE_kmod-nfnetlink-queue=y
 CONFIG_PACKAGE_kmod-tcp-bbr=y
 CONFIG_PACKAGE_kmod-nft-core=y
 CONFIG_PACKAGE_kmod-nft-nat=y
-CONFIG_PACKAGE_kmod-nft-tproxy=n
-CONFIG_PACKAGE_kmod-nft-socket=n
 CONFIG_PACKAGE_kmod-nf-conntrack=y
 CONFIG_PACKAGE_kmod-nf-conntrack6=y
 CONFIG_PACKAGE_kmod-nf-nat=y
@@ -166,7 +167,6 @@ CONFIG_PACKAGE_kmod-qca-nss-drv-match=n
 CONFIG_PACKAGE_kmod-qca-nss-drv-mirror=n
 CONFIG_PACKAGE_kmod-bonding=n
 CONFIG_PACKAGE_proto-bonding=n
-CONFIG_PACKAGE_kmod-dummy=n
 CONFIG_PACKAGE_kmod-mtd-rw=n
 CONFIG_PACKAGE_kmod-ovpn-backports=n
 CONFIG_PACKAGE_kmod-nf-nat6=n
