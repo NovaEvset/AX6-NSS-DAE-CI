@@ -1,4 +1,4 @@
-name: AX6-6.18-DAE-NOWIFI
+name: AX6-6.18-HONK-NOWIFI
 
 on:
   workflow_run:

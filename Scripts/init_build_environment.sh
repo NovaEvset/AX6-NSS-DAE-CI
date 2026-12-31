@@ -201,12 +201,6 @@ function update_apt_source() {
 	EOF
 	curl -fsL "https://apt.llvm.org/llvm-snapshot.gpg.key" -o "/etc/apt/trusted.gpg.d/llvm-toolchain.asc"
 
-	cat <<-EOF >"/etc/apt/sources.list.d/longsleep-ubuntu-golang-backports-$UBUNTU_CODENAME.list"
-		deb https://ppa.launchpadcontent.net/longsleep/golang-backports/ubuntu $UBUNTU_CODENAME main
-		deb-src https://ppa.launchpadcontent.net/longsleep/golang-backports/ubuntu $UBUNTU_CODENAME main
-	EOF
-	curl -fsL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x876b22ba887ca91614b5323fc631127f87fa12d1" -o "/etc/apt/trusted.gpg.d/longsleep-ubuntu-golang-backports-$UBUNTU_CODENAME.asc"
-
 	cat <<-EOF >"/etc/apt/sources.list.d/github-cli.list"
 		deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main
 	EOF
@@ -229,7 +223,7 @@ function install_dependencies() {
 	apt install -y $BPO_FLAG ack antlr3 asciidoc autoconf automake autopoint binutils bison \
 		build-essential bzip2 ccache cmake cpio curl device-tree-compiler ecj fakeroot \
 		fastjar flex gawk gettext genisoimage gnutls-dev gperf haveged help2man intltool \
-		irqbalance jq lib32gcc-s1 libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev \
+		irqbalance jq lib32gcc-s1 libbpf-dev libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev \
 		libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libreadline-dev libssl-dev \
 		libtool libyaml-dev libz-dev lrzsz msmtp nano ninja-build p7zip p7zip-full patch \
 		pkgconf libpython3-dev python3 python3-pip python3-cryptography python3-docutils \
@@ -263,13 +257,7 @@ function install_dependencies() {
 		yarn config set registry "https://registry.npmmirror.com" --global
 	fi
 
-# Go 1.27 is installed via actions/setup-go in WRT-CORE.yml
-
-# Go symlink handled in WRT-CORE.yml
-# Go symlink handled in WRT-CORE.yml
-	if [ -n "$CHN_NET" ]; then
-		go env -w GOPROXY=https://goproxy.cn,direct
-	fi
+# Rust toolchains and bpf-linker for honk are prepared in WRT-CORE.yml
 
 	apt install gh -y
 

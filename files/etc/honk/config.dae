@@ -1,0 +1,63 @@
+# honk 默认配置（Redmi AX6 纯有线主路由，仅 Clash API + zashboard）
+#
+# - 服务默认不开启，请在 LuCI「服务 -> honk」中勾选「Start at boot」并启动。
+# - 当前配置仅直连（fallback: direct），先确认网络正常，再按 honk 文档添加
+#   node / group / routing 规则。
+# - zashboard 由 honk 在首次启动时下载到 /etc/honk/data/zashboard，
+#   访问 http://192.168.10.1:9090/ui/ 并填入下方 secret 连接 Clash API。
+# - 请把 secret 改成足够长的随机字符串；API 为明文 HTTP，仅建议在 LAN 使用。
+
+global {
+    wan_interface: auto
+    lan_interface: br-lan
+    log_level: info
+    dial_mode: domain++
+    auto_config_kernel_parameter: true
+    data_dir: '/etc/honk/data'
+    # Empty: log to stdout, which procd forwards to syslog/logread.
+    log_file: ''
+    tcp_check_url: 'https://www.gstatic.com/generate_204'
+    tcp_check_http_method: HEAD
+    check_interval: 300s
+    bootstrap_resolver: '1.1.1.1:53'
+    # Hold ambiguous LAN UDP first packets through NFQUEUE.
+    nfqueue_enable: true
+}
+
+dns {
+    upstream {
+        # dnsmasq on the router; honk sends its own DNS lookups there.
+        local: 'udp://127.0.0.1:53'
+    }
+    routing {
+        request {
+            fallback: local
+        }
+        response {
+            fallback: accept
+        }
+    }
+}
+
+routing {
+    # dnsmasq is the local DNS upstream: keep its own queries out of honk.
+    pname(dnsmasq) -> direct(must)
+    # Protect router/LAN management traffic; keep port 53 eligible for capture.
+    dip(geoip: private) && !dport(53) -> direct(must)
+
+    # Start with everything direct; add proxy groups and rules above this
+    # fallback once nodes are configured.
+    fallback: direct
+}
+
+experimental {
+    clash_api {
+        external_controller: '0.0.0.0:9090'
+        external_ui: 'zashboard'
+        secret: 'CHANGE_ME_LONG_RANDOM_SECRET'
+        default_mode: 'Rule'
+    }
+    cache_file {
+        enabled: true
+    }
+}
