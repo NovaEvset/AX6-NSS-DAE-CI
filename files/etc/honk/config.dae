@@ -4,7 +4,7 @@
 # - 当前配置仅直连（fallback: direct），先确认网络正常，再按 honk 文档添加
 #   node / group / routing 规则。
 # - zashboard 由 honk 在首次启动时下载到 /etc/honk/data/zashboard，
-#   访问 http://192.168.10.1:9090/ui/ 并填入下方 secret 连接 Clash API。
+#   访问 http://192.168.1.1:9090/ui/ 并填入下方 secret 连接 Clash API。
 # - 请把 secret 改成足够长的随机字符串；API 为明文 HTTP，仅建议在 LAN 使用。
 
 global {
