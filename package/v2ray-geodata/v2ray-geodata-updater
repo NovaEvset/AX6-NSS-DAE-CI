@@ -80,12 +80,9 @@ update_asset "geosite.dat" "/usr/share/v2ray/geosite.dat" \
 rc_geosite=$?
 [ "$rc_geosite" -eq 0 ] && update_success=true
 
-# 兼容官方 dae (/etc/init.d/dae reload) 与 honk (/etc/init.d/honk reload)
+# honk 使用 geoip.dat/geosite.dat，更新成功后尝试热重载
 if [ "$update_success" = true ]; then
-  if [ -x /etc/init.d/dae ] && /etc/init.d/dae running; then
-    log "reloading dae..."
-    /etc/init.d/dae reload
-  elif [ -x /etc/init.d/honk ] && /etc/init.d/honk running; then
+  if [ -x /etc/init.d/honk ] && /etc/init.d/honk running; then
     log "reloading honk..."
     /etc/init.d/honk reload
   fi

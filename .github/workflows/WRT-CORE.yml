@@ -94,20 +94,11 @@ jobs:
           sudo -E systemctl daemon-reload
           sudo -E timedatectl set-timezone "Asia/Shanghai"
 
-      - name: Setup Go 1.27 (required by dae 2.1.3)
-        uses: actions/setup-go@v6
-        with:
-          go-version: '1.27'
-
-      - name: Link Go 1.27 into /usr/bin and verify toolchains
+      - name: Verify C/C++ toolchains
         run: |
-          GO_BIN="$(which go)"
-          GOFMT_BIN="$(which gofmt)"
-          sudo ln -sf "$GO_BIN" /usr/bin/go
-          sudo ln -sf "$GOFMT_BIN" /usr/bin/gofmt
-          /usr/bin/go version
           clang --version | head -n 1
           llvm-strip --version | head -n 1
+          cmake --version | head -n 1
 
       - name: Initialization Values
         run: |
@@ -164,6 +155,27 @@ jobs:
           "$GITHUB_WORKSPACE/Scripts/Packages.sh"
           "$GITHUB_WORKSPACE/Scripts/Handles.sh"
 
+      - name: Setup Rust toolchains and bpf-linker (honk)
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          fi
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          cd ./wrt/package/honk/src
+          STABLE="$(grep -oP '^channel\s*=\s*"\K[^"]+' rust-toolchain.toml)"
+          NIGHTLY="$(grep -oP '^channel\s*=\s*"\K[^"]+' crates/honk-ebpf/rust-toolchain.toml)"
+          rustup toolchain install "$STABLE" --profile minimal --component rustfmt --component clippy --target aarch64-unknown-linux-musl
+          rustup toolchain install "$NIGHTLY" --profile minimal --component rust-src --component llvm-tools
+          source .github/ci/pins.env
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/bpf-linker.tar.zst" \
+            "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
+          echo "${BPF_LINKER_SHA256}  ${RUNNER_TEMP}/bpf-linker.tar.zst" | sha256sum -c -
+          mkdir -p "$HOME/.cargo/bin"
+          zstd -dc "${RUNNER_TEMP}/bpf-linker.tar.zst" | tar -xf - -C "$HOME/.cargo/bin"
+          bpf-linker --version
+          rustup toolchain list
+
       - name: Custom Settings
         run: |
           . "$GITHUB_WORKSPACE/Scripts/function.sh"
@@ -172,7 +184,7 @@ jobs:
           "$GITHUB_WORKSPACE/Scripts/Settings.sh"
           make defconfig -j"$(nproc)"
           echo "=== Key resolved .config items ==="
-          grep -E '^CONFIG_PACKAGE_(dae|luci-app-dae|luci-lib-daeuniverse|vmlinux-btf-builtin|v2ray-geo|kmod-qca-nss|kmod-nft-fullcone|kmod-nft-offload|kmod-nf-flow|kmod-usb|kmod-ath11k|wpad|dnsmasq|luci-theme-argon)' .config || true
+          grep -E '^CONFIG_PACKAGE_(honk|honk-geodata|luci-app-honk|luci-lib-daeuniverse|vmlinux-btf-builtin|libstdcpp|v2ray-geo|kmod-qca-nss|kmod-nft-fullcone|kmod-nft-offload|kmod-inet-diag|kmod-tun|kmod-nf-flow|kmod-usb|kmod-ath11k|wpad|dnsmasq|luci-theme-argon)' .config || true
 
       - name: Download Packages
         if: env.WRT_TEST != 'true'
@@ -211,7 +223,7 @@ jobs:
 
           if [ "$WRT_TEST" != "true" ]; then
             echo "WRT_KVER=$(find ./bin/targets/ -type f -name '*.manifest' -exec grep -oP '^kernel - \K[\d\.]+' {} \; | head -n 1)" >> "$GITHUB_ENV"
-            echo "WRT_LIST=$(find ./bin/targets/ -type f -name '*.manifest' -exec grep -oP '^(dae|luci-(app|theme)[^ ]*)' {} \; | sort -u | tr '\n' ' ')" >> "$GITHUB_ENV"
+            echo "WRT_LIST=$(find ./bin/targets/ -type f -name '*.manifest' -exec grep -oP '^(honk(-geodata)?|luci-(app|theme)[^ ]*)' {} \; | sort -u | tr '\n' ' ')" >> "$GITHUB_ENV"
 
             find ./bin/targets/ -iregex '.*\(buildinfo\|json\|sha256sums\|packages\)$' -exec rm -rf {} +
 
@@ -232,7 +244,7 @@ jobs:
           tag_name: ${{ env.CI_NAME }}-${{ env.WRT_CONFIG }}_${{ env.WRT_DATE }}
           files: ./wrt/upload/*.*
           body: |
-            Redmi AX6（原厂分区 `redmi_ax6-stock`）纯有线主路由精简固件（Linux 6.18 + QCA NSS + 官方 `dae 2.1.3`）。
+            Redmi AX6（原厂分区 `redmi_ax6-stock`）纯有线主路由精简固件（Linux 6.18 + QCA NSS + honk 仅 Clash API + zashboard）。
 
             - 源码：${{ env.WRT_REPO }}（分支 `${{ env.WRT_BRANCH }}`，提交 `${{ env.WRT_HASH }}`）
             - 配置：`${{ env.WRT_CONFIG }}`（无 Wi-Fi / 无 USB / 无 FullConeNAT）

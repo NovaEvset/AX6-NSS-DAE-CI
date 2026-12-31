@@ -23,7 +23,7 @@ echo ">>> Installing optimized AX6 sysctl..."
 BASE_FILES_DIR="$WRT_ROOT/package/base-files/files"
 mkdir -p "$BASE_FILES_DIR/etc/sysctl.d"
 cat > "$BASE_FILES_DIR/etc/sysctl.d/99-ax6-optimize.conf" << 'SYSCTLEOF'
-# Redmi AX6 (512MB RAM / PPPoE 1492 / QCA NSS + dae eBPF) 实测均衡调优
+# Redmi AX6 (512MB RAM / PPPoE 1492 / QCA NSS + honk eBPF) 实测均衡调优
 net.netfilter.nf_conntrack_max=65536
 net.netfilter.nf_conntrack_tcp_timeout_established=3600
 net.netfilter.nf_conntrack_tcp_timeout_time_wait=30
@@ -46,14 +46,12 @@ net.ipv4.tcp_wmem=4096 65536 4194304
 net.core.netdev_max_backlog=2048
 SYSCTLEOF
 
-# 4. 复制镜像覆盖层（bpffs 开机挂载 + @daeuniverse 官方 apk 源与公钥 + WAN 重连重载脚本）
+# 4. 复制镜像覆盖层（bpffs 开机挂载 + honk 默认配置 + @daeuniverse 官方 apk 源与公钥）
 echo ">>> Installing overlay files/etc..."
 if [ -d "$GITHUB_WORKSPACE/files/etc" ]; then
 	mkdir -p "$WRT_ROOT/files"
 	cp -a "$GITHUB_WORKSPACE/files/etc" "$WRT_ROOT/files/"
 	[ -f "$WRT_ROOT/files/etc/init.d/bpffs" ] && chmod +x "$WRT_ROOT/files/etc/init.d/bpffs"
-	[ -f "$WRT_ROOT/files/etc/hotplug.d/iface/99-dae-wan" ] && chmod +x "$WRT_ROOT/files/etc/hotplug.d/iface/99-dae-wan"
-	[ -f "$WRT_ROOT/files/etc/uci-defaults/96-daeuniverse-tag" ] && chmod +x "$WRT_ROOT/files/etc/uci-defaults/96-daeuniverse-tag"
 
 	mkdir -p "$WRT_ROOT/files/etc/rc.d"
 	if [ -f "$WRT_ROOT/files/etc/init.d/bpffs" ]; then

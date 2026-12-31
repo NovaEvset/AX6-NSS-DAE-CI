@@ -19,19 +19,19 @@ endef
 
 define Package/v2ray-geoip
   $(call Package/v2ray-geodata/default)
-  TITLE:=GeoIP List for V2Ray / dae
+  TITLE:=GeoIP List for V2Ray / honk
   LICENSE:=CC-BY-SA-4.0
 endef
 
 define Package/v2ray-geosite
   $(call Package/v2ray-geodata/default)
-  TITLE:=Geosite List for V2Ray / dae
+  TITLE:=Geosite List for V2Ray / honk
   LICENSE:=GPL-3.0
 endef
 
 define Package/v2ray-geodata-updater
   $(call Package/v2ray-geodata/default)
-  TITLE:=Geodata Updater for V2Ray / dae / honk
+  TITLE:=Geodata Updater for V2Ray / honk
   LICENSE:=GPL-3.0
 endef
 

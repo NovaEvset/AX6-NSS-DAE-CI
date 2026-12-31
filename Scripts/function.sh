@@ -1,6 +1,7 @@
 #!/bin/bash
 
 function cat_kernel_config() {
+  # Append raw kernel options (honk eBPF / BTF / TC) to the target config-default fragment
   if [ -f "$1" ]; then
     cat >> "$1" <<EOF
 CONFIG_BPF=y
@@ -35,7 +36,7 @@ EOF
 
 function cat_ebpf_config() {
   cat >> "$1" <<EOF
-# eBPF & BTF
+# eBPF & BTF (honk)
 CONFIG_DEVEL=y
 CONFIG_KERNEL_DEBUG_INFO=y
 CONFIG_KERNEL_DEBUG_INFO_REDUCED=n
