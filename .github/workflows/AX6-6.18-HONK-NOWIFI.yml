@@ -34,7 +34,7 @@ jobs:
       WRT_CONFIG: ${{ matrix.CONFIG }}
       WRT_THEME: argon
       WRT_NAME: AX6-OWRT
-      WRT_IP: 192.168.10.1
+      WRT_IP: 192.168.1.1
       WRT_PW: 无
       WRT_REPO: https://github.com/${{ matrix.SOURCE }}.git
       WRT_BRANCH: ${{ matrix.BRANCH }}
