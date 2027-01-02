@@ -69,8 +69,8 @@ update_asset() {
 update_success=false
 
 update_asset "geoip.dat" "/usr/share/v2ray/geoip.dat" \
-  "https://github.com/Loyalsoldier/geoip/releases/latest/download/geoip.dat" \
-  "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/geoip.dat"
+  "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/release/geoip-lite.dat" \
+  "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip-lite.dat"
 rc_geoip=$?
 [ "$rc_geoip" -eq 0 ] && update_success=true
 
