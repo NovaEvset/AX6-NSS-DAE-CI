@@ -47,7 +47,9 @@ update_asset() {
 
     log "[$src] 正在下载 $name ..."
     if curl -fsSL --connect-timeout 10 --speed-limit 32768 --speed-time 10 --max-time 90 -o "$name" "$file_url"; then
-      if sha256sum -c "${name}.sha256sum" >/dev/null 2>&1; then
+      expected="$(awk '{print $1}' "${name}.sha256sum")"
+      current="$(sha256sum "$name" 2>/dev/null | awk '{print $1}')"
+      if [ -n "$expected" ] && [ "$expected" = "$current" ]; then
         mkdir -p "$(dirname "$dest")"
         mv -f "$name" "$dest"
         log "[$src] $name 更新并校验成功"

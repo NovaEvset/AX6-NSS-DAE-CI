@@ -42,9 +42,10 @@ define Build/Compile
 	( \
 		set -e ; \
 		cd "$(PKG_BUILD_DIR)" ; \
-		curl -fsSL --retry 3 "$(GEOIP_URL)" -o geoip.dat ; \
-		curl -fsSL --retry 3 "$(GEOIP_URL).sha256sum" -o geoip.dat.sha256sum ; \
-		sha256sum -c geoip.dat.sha256sum ; \
+		curl -fsSL --retry 3 "$(GEOIP_URL)" -o geoip-lite.dat ; \
+		curl -fsSL --retry 3 "$(GEOIP_URL).sha256sum" -o geoip-lite.dat.sha256sum ; \
+		sha256sum -c geoip-lite.dat.sha256sum ; \
+		mv geoip-lite.dat geoip.dat ; \
 		curl -fsSL --retry 3 "$(GEOSITE_URL)" -o geosite.dat ; \
 		curl -fsSL --retry 3 "$(GEOSITE_URL).sha256sum" -o geosite.dat.sha256sum ; \
 		sha256sum -c geosite.dat.sha256sum ; \
