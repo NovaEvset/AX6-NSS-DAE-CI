@@ -6,6 +6,7 @@
 - **上游源码**：`VIKINGYFY/immortalwrt`（`main` 分支，**Linux 6.18 LTS** 内核 + 满血高通 **NSS FW 12.5 + ECM** 硬件加速）
 - **无 Wi-Fi 极致精简**：完整剔除 Wi-Fi（收回 Q6 预留内存）、USB、外接文件系统（ext4/f2fs/ntfs/automount）与废弃隧道驱动，留足内存给代理与转发
 - **预装 `honk`（仅 Clash API 构建）**：基于官方 `daeuniverse/openwrt-packages` 编译 `honk`（不包含 native API / doona）+ `luci-app-honk` + `luci-lib-daeuniverse`（含中文）+ `vmlinux-btf-builtin` + `v2ray-geoip/geosite` + 自动规则更新器
+- **分流数据源**：`geosite.dat` 使用 Loyalsoldier `v2ray-rules-dat`，`geoip.dat` 使用 MetaCubeX `meta-rules-dat` 的 `geoip-lite.dat`，由 `v2ray-geodata-updater` 每周更新并热重载 honk
 - **zashboard 管理**：默认配置启用 `experimental.clash_api` 与 `external_ui: 'zashboard'`，首次启动时由 honk 自动下载 zashboard 到 `/etc/honk/data/zashboard`，访问 `http://192.168.1.1:9090/ui/`
 - **完整内核特性**：Linux 6.18 eBPF/BTF/CO-RE、TCX、cgroup v2、NFQUEUE 以及 `/sys/fs/bpf` 开机自动挂载
 - **无坑默认调优**：
